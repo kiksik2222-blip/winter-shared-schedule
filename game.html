@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#143568">
+  <title>Лови снежинки — зимняя игра</title>
+  <link rel="stylesheet" href="/game.css?v=2">
+  <script src="/game.js?v=2" defer></script>
+</head>
+<body>
+  <main class="game-page">
+    <a class="back-link" href="/">← Вернуться к расписанию</a>
+    <nav class="game-tabs" role="tablist" aria-label="Разделы игры">
+      <button class="game-tab active" type="button" role="tab" aria-selected="true" aria-controls="panel-play" data-tab="play"><span aria-hidden="true">❄</span> Лови снежинки</button>
+      <button class="game-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-rules" data-tab="rules"><span aria-hidden="true">♙</span> Правила</button>
+      <button class="game-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-record" data-tab="record"><span aria-hidden="true">★</span> Рекорд</button>
+    </nav>
+
+    <section class="game-card tab-panel" id="panel-play" role="tabpanel" aria-labelledby="gameTitle">
+      <div class="eyebrow">❄ ЗИМНЯЯ МИНУТКА</div>
+      <h1 id="gameTitle">Лови снежинки!</h1>
+      <p class="intro">Нажимай на снежинки, пока не закончились 30 секунд. Сколько успеешь поймать?</p>
+      <div class="scoreboard" aria-live="polite">
+        <div><span>Очки</span><strong id="score">0</strong></div>
+        <div><span>Время</span><strong><span id="time">30</span> сек</strong></div>
+        <div><span>Рекорд</span><strong id="best">0</strong></div>
+      </div>
+      <div class="playfield" id="playfield" aria-label="Игровое поле">
+        <div class="game-message" id="gameMessage">Готов поймать первую снежинку?</div>
+      </div>
+      <button class="start-button" id="startButton" type="button">Начать игру</button>
+      <p class="game-hint">Снежинки падают в разных местах — нажимай быстрее!</p>
+    </section>
+
+    <section class="game-card tab-panel" id="panel-rules" role="tabpanel" aria-labelledby="rulesTitle" hidden>
+      <div class="eyebrow">КАК ИГРАТЬ</div>
+      <h2 id="rulesTitle">Правила игры</h2>
+      <ol class="rules-list">
+        <li><span>1</span><div><strong>Нажми «Начать игру»</strong><p>У тебя будет 30 секунд.</p></div></li>
+        <li><span>2</span><div><strong>Лови снежинки</strong><p>Нажимай на каждую снежинку, пока она падает.</p></div></li>
+        <li><span>3</span><div><strong>Побей свой рекорд</strong><p>Каждая пойманная снежинка приносит одно очко.</p></div></li>
+      </ol>
+      <button class="start-button" type="button" data-open-game>К игре</button>
+    </section>
+
+    <section class="game-card tab-panel" id="panel-record" role="tabpanel" aria-labelledby="recordTitle" hidden>
+      <div class="eyebrow">ТВОИ РЕЗУЛЬТАТЫ</div>
+      <h2 id="recordTitle">Снежный рекорд</h2>
+      <div class="record-medal" aria-hidden="true">🏆</div>
+      <p class="record-score"><strong id="recordBest">0</strong><span>снежинок</span></p>
+      <p class="record-caption">Лучший результат сохранён в этом браузере.</p>
+      <button class="start-button" type="button" data-open-game>Попробовать ещё</button>
+    </section>
+
+    <div class="footer-snow" aria-hidden="true">❄　✦　❄　✧　❄</div>
+  </main>
+</body>
+</html>
