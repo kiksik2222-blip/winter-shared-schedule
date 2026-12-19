@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#143568">
+  <meta name="description" content="Расписание ОГБОУ «Центр образования для детей с особыми образовательными потребностями г. Смоленска»">
+  <title>Расписание — Центр образования, Смоленск</title>
+  <link rel="preload" as="image" href="/school-front.png" fetchpriority="high">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="snow" id="snow" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="school-brand" href="#top" aria-label="На главную">
+      <span class="brand-mark" aria-hidden="true">▤</span>
+      <span class="brand-name">Центр образования<small>Смоленск</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Главная навигация">
+      <a href="#top"><span>⌂</span> Главная</a>
+      <a class="selected" href="#schedule"><span>▦</span> Расписание</a>
+      <a href="#updates"><span>▤</span> Новости</a>
+      <a href="#about"><span>ⓘ</span> О школе</a>
+    </nav>
+    <button class="admin-button" id="adminButton" type="button"><span aria-hidden="true">♙</span><span id="adminButtonText">Вход для администратора</span></button>
+  </header>
+
+  <main id="top">
+    <section class="school-hero" aria-label="Зимняя фотография школы">
+      <img class="hero-school-photo" src="/school-front.png" alt="Здание Центра образования в Смоленске" width="1600" height="900" fetchpriority="high" decoding="async">
+      <div class="hero-winter-overlay" aria-hidden="true"></div>
+      <div class="hero-garland" aria-hidden="true">✦　·　✦　·　✦　·　✦　·　✦　·　✦</div>
+      <div class="hero-tree hero-tree-left" aria-hidden="true">🎄</div>
+      <div class="hero-snowman" aria-hidden="true">☃️</div>
+      <div class="hero-tree hero-tree-right" aria-hidden="true">🎄</div>
+      <div class="hero-content">
+        <div class="hero-kicker"><span>❄</span> СМОЛЕНСК · ЗИМА 2026/2027</div>
+        <h1>Расписание</h1>
+        <p class="hero-full-name">ОГБОУ «Центр образования для детей с особыми<br class="desktop-break"> образовательными потребностями г. Смоленска»</p>
+        <span class="hero-caption">Уроки, звонки и изменения в расписании</span>
+      </div>
+      <div class="hero-bottom-snow" aria-hidden="true"></div>
+    </section>
+
+    <section class="schedule-panel" id="schedule" aria-labelledby="scheduleTitle">
+      <h2 class="visually-hidden" id="scheduleTitle">Расписание уроков для 8 «А» класса</h2>
+      <div class="schedule-tabs" role="tablist" aria-label="Разделы расписания">
+        <button class="tab-button active" type="button" data-view="lessons" role="tab" aria-selected="true"><span>▦</span> Расписание уроков</button>
+        <button class="tab-button" type="button" data-view="bells" role="tab" aria-selected="false"><span>♧</span> Расписание звонков</button>
+        <button class="tab-button" type="button" data-view="changes" role="tab" aria-selected="false"><span>⟳</span> Изменения</button>
+      </div>
+
+      <div class="schedule-controls">
+        <label class="class-picker">Класс<select id="classSelect" aria-label="Класс"><option value="8А">8 «А»</option></select></label>
+        <div class="week-picker" aria-label="Выбор недели">
+          <button id="previousWeek" type="button" aria-label="Предыдущая неделя">‹</button>
+          <span class="week-label"><span>▦</span><strong id="weekLabel">Загрузка…</strong></span>
+          <button id="nextWeek" type="button" aria-label="Следующая неделя">›</button>
+        </div>
+        <button class="today-button" id="todayButton" type="button">Сегодня</button>
+      </div>
+
+      <div class="tab-content" id="tabContent">
+        <div class="table-scroll">
+          <div class="timetable" id="scheduleGrid" aria-live="polite"><div class="loading-card">Загружаем расписание…</div></div>
+        </div>
+        <p class="example-note" id="exampleNote">Расписание и имена учителей приведены как пример — их можно заменить в админке.</p>
+      </div>
+      <div class="updates-view" id="updatesView" hidden></div>
+    </section>
+
+    <section class="game-invite" aria-label="Зимняя игра">
+      <div class="game-invite-copy"><span class="game-invite-icon" aria-hidden="true">🎮</span><div><strong>Небольшая зимняя игра</strong><span>Лови снежинки и набирай очки!</span></div></div>
+      <a class="game-launch" href="/game.html" target="_blank" rel="noopener">Играть в новой вкладке <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section class="winter-events" id="updates" aria-labelledby="eventsTitle">
+      <div class="events-heading"><div><div class="events-eyebrow">ДЕКАБРЬ · ЗИМНИЙ СЕЗОН</div><h2 id="eventsTitle">Афиша перед Новым годом</h2></div><span class="events-badge">✦ ПРАЗДНИЧНОЕ НАСТРОЕНИЕ</span></div>
+      <div class="events-grid">
+        <article class="event-card"><span class="event-icon">🎨</span><div class="event-date">ДАТА УТОЧНЯЕТСЯ</div><h3>Мастерская зимних чудес</h3><p>Творческая встреча: сделаем праздничные открытки и украшения своими руками.</p></article>
+        <article class="event-card"><span class="event-icon">🎄</span><div class="event-date">ДАТА УТОЧНЯЕТСЯ</div><h3>Новогодняя встреча</h3><p>Музыка, добрые пожелания, игры и праздничное настроение для школьного сообщества.</p></article>
+        <article class="event-card"><span class="event-icon">📚</span><div class="event-date">ДАТА УТОЧНЯЕТСЯ</div><h3>Зимняя книжная гостиная</h3><p>Читаем зимние истории, делимся любимыми сказками и выбираем книгу на каникулы.</p></article>
+      </div>
+      <p class="events-note">Это пример афиши. Точные даты и время появятся после утверждения школьного плана.</p>
+    </section>
+
+    <section class="about-school" id="about" aria-labelledby="aboutTitle">
+      <div class="about-topline"><span class="about-icon">❄</span><div><div class="events-eyebrow">СМОЛЕНСК · УЛИЦА ПОПОВА, 56</div><h2 id="aboutTitle">О центре образования</h2></div><span class="about-snowflake" aria-hidden="true">❄</span></div>
+      <p class="about-copy">ОГБОУ «Центр образования для детей с особыми образовательными потребностями г. Смоленска» — государственная образовательная организация, которая реализует адаптированные основные общеобразовательные программы. На официальном портале также указано применение электронного обучения и дистанционных образовательных технологий. Центр находится по адресу: 214036, г. Смоленск, ул. Попова, д. 56.</p>
+      <a class="official-link" href="https://shkola-darit-nadezhdu.gosuslugi.ru/" target="_blank" rel="noopener noreferrer">Официальный портал школы <span>↗</span></a>
+    </section>
+  </main>
+  <footer><span>❄</span> Зимнее расписание · Смоленск <span>❄</span></footer>
+
+  <dialog id="loginDialog" class="dialog">
+    <form id="loginForm" class="dialog-card">
+      <button class="dialog-close" type="button" data-close="loginDialog" aria-label="Закрыть">×</button>
+      <div class="dialog-icon">❄</div><div class="dialog-eyebrow">РАЗДЕЛ АДМИНИСТРАТОРА</div><h2>Вход в админку</h2>
+      <p class="dialog-description">Здесь можно обновить расписание уроков</p>
+      <label>Логин<input name="username" autocomplete="username" required></label>
+      <label>Пароль<input name="password" type="password" autocomplete="current-password" required></label>
+      <p class="form-error" id="loginError" role="alert"></p>
+      <button class="primary-button" type="submit">Войти <span>→</span></button>
+    </form>
+  </dialog>
+
+  <dialog id="lessonDialog" class="dialog">
+    <form id="lessonForm" class="dialog-card">
+      <button class="dialog-close" type="button" data-close="lessonDialog" aria-label="Закрыть">×</button>
+      <div class="dialog-icon">✳</div><div class="dialog-eyebrow">РЕДАКТИРОВАНИЕ РАСПИСАНИЯ</div><h2 id="lessonDialogTitle">Новый урок</h2>
+      <input type="hidden" name="id">
+      <label>День<select name="dayIndex" id="daySelect" required></select></label>
+      <div class="form-row"><label>Время<input name="time" type="time" required></label><label>Кабинет<input name="place" maxlength="30" placeholder="Каб. 12"></label></div>
+      <label>Предмет<input name="title" maxlength="100" placeholder="Например, математика" required></label>
+      <label>Учитель<input name="teacher" maxlength="80" placeholder="Имя Отчество Фамилия"></label>
+      <p class="form-error" id="lessonError" role="alert"></p>
+      <button class="primary-button" type="submit">Сохранить урок <span>→</span></button>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
