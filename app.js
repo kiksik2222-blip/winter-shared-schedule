@@ -160,7 +160,7 @@ async function loadSchedule() {
     if (scheduleResponse.ok) {
       schedule = await scheduleResponse.json();
     } else {
-      const fallbackResponse = await fetch('/schedule.json');
+      const fallbackResponse = await fetch('./schedule.json');
       if (!fallbackResponse.ok) throw new Error('Не удалось загрузить расписание');
       schedule = await fallbackResponse.json();
     }
