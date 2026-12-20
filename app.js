@@ -403,9 +403,11 @@ document.querySelectorAll('.tab-button').forEach(button => button.addEventListen
   document.querySelector('#tabContent').hidden = view !== 'lessons';
   document.querySelector('#updatesView').hidden = view !== 'bells' && view !== 'changes';
   document.querySelector('#journalView').hidden = view !== 'journal';
+  document.querySelector('#tools').hidden = view !== 'tools';
   if (view === 'bells') document.querySelector('#updatesView').innerHTML = `<div class="bells-card"><h2>Расписание звонков</h2>${bellTimes.map((time, index) => `<div class="bell-row"><span>${index + 1} урок</span><strong>${time}</strong></div>`).join('')}</div>`;
   if (view === 'changes') document.querySelector('#updatesView').innerHTML = '<div class="changes-card"><span class="changes-icon">⟳</span><div><h2>Изменения в расписании</h2><p>На этой неделе замен пока нет. Здесь будут опубликованы объявления об изменениях.</p></div></div>';
   if (view === 'journal') renderJournalTable();
+  if (view === 'tools') renderTools();
 }));
 
 document.querySelector('#classSelect').addEventListener('change', event => {
