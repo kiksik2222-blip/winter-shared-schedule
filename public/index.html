@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#143568">
   <meta name="description" content="Расписание ОГБОУ «Центр образования для детей с особыми образовательными потребностями г. Смоленска»">
   <title>Расписание — Центр образования, Смоленск</title>
-  <link rel="preload" as="image" href="/school-front.png" fetchpriority="high">
-  <link rel="stylesheet" href="/style.css">
+  <link rel="preload" as="image" href="./school-front.png" fetchpriority="high">
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <div class="snow" id="snow" aria-hidden="true"></div>
@@ -27,7 +27,7 @@
 
   <main id="top">
     <section class="school-hero" aria-label="Зимняя фотография школы">
-      <img class="hero-school-photo" src="/school-front.png" alt="Здание Центра образования в Смоленске" width="1600" height="900" fetchpriority="high" decoding="async">
+      <img class="hero-school-photo" src="./school-front.png" alt="Здание Центра образования в Смоленске" width="1600" height="900" fetchpriority="high" decoding="async">
       <div class="hero-winter-overlay" aria-hidden="true"></div>
       <div class="hero-garland" aria-hidden="true">✦　·　✦　·　✦　·　✦　·　✦　·　✦</div>
       <div class="hero-tree hero-tree-left" aria-hidden="true">🎄</div>
@@ -71,7 +71,7 @@
 
     <section class="game-invite" aria-label="Зимняя игра">
       <div class="game-invite-copy"><span class="game-invite-icon" aria-hidden="true">🎮</span><div><strong>Небольшая зимняя игра</strong><span>Лови снежинки и набирай очки!</span></div></div>
-      <a class="game-launch" href="/game.html" target="_blank" rel="noopener">Играть в новой вкладке <span aria-hidden="true">↗</span></a>
+      <a class="game-launch" href="./game.html" target="_blank" rel="noopener">Играть в новой вкладке <span aria-hidden="true">↗</span></a>
     </section>
 
     <section class="winter-events" id="updates" aria-labelledby="eventsTitle">
@@ -88,6 +88,31 @@
       <div class="about-topline"><span class="about-icon">❄</span><div><div class="events-eyebrow">СМОЛЕНСК · УЛИЦА ПОПОВА, 56</div><h2 id="aboutTitle">О центре образования</h2></div><span class="about-snowflake" aria-hidden="true">❄</span></div>
       <p class="about-copy">ОГБОУ «Центр образования для детей с особыми образовательными потребностями г. Смоленска» — государственная образовательная организация, которая реализует адаптированные основные общеобразовательные программы. На официальном портале также указано применение электронного обучения и дистанционных образовательных технологий. Центр находится по адресу: 214036, г. Смоленск, ул. Попова, д. 56.</p>
       <a class="official-link" href="https://shkola-darit-nadezhdu.gosuslugi.ru/" target="_blank" rel="noopener noreferrer">Официальный портал школы <span>↗</span></a>
+    </section>
+
+    <section class="community-panel" id="community" aria-labelledby="communityTitle">
+      <div class="community-heading"><div><div class="events-eyebrow">ОТКРЫТЫЙ ЦЕНТР · 2026/2027</div><h2 id="communityTitle">Жизнь центра</h2></div><span class="community-badge">✦ ОБНОВЛЯЕТСЯ В АДМИНКЕ</span></div>
+      <div class="community-grid">
+        <section class="community-card reviews-card" aria-labelledby="reviewsTitle">
+          <div class="community-card-heading"><div><span class="community-icon">💬</span><h3 id="reviewsTitle">Отзывы</h3></div><span class="community-count" id="reviewsCount">0</span></div>
+          <div id="reviewsList" class="reviews-list"></div>
+          <form id="reviewForm" class="inline-form">
+            <input name="name" maxlength="50" placeholder="Ваше имя" required>
+            <select name="rating" aria-label="Оценка" required><option value="5">★★★★★</option><option value="4">★★★★☆</option><option value="3">★★★☆☆</option><option value="2">★★☆☆☆</option><option value="1">★☆☆☆☆</option></select>
+            <textarea name="text" maxlength="280" placeholder="Напишите отзыв о центре" required></textarea>
+            <button class="secondary-button" type="submit">Оставить отзыв</button>
+          </form>
+        </section>
+        <section class="community-card staff-card" aria-labelledby="staffTitle">
+          <div class="community-card-heading"><div><span class="community-icon">👥</span><h3 id="staffTitle">Сотрудники и контакты</h3></div><span class="community-count" id="staffCount">0</span></div>
+          <div id="staffList" class="staff-list"></div>
+        </section>
+        <section class="community-card journal-card" aria-labelledby="journalTitle">
+          <div class="community-card-heading"><div><span class="community-icon">📚</span><h3 id="journalTitle">Электронный журнал</h3></div><span class="community-count" id="journalCount">0</span></div>
+          <div id="journalPublic" class="journal-public"></div>
+          <p class="community-note">Оценки видны родителям и ученикам после публикации администратором.</p>
+        </section>
+      </div>
     </section>
   </main>
   <footer><span>❄</span> Зимнее расписание · Смоленск <span>❄</span></footer>
@@ -117,7 +142,30 @@
       <button class="primary-button" type="submit">Сохранить урок <span>→</span></button>
     </form>
   </dialog>
+  <dialog id="adminPanelDialog" class="dialog dialog-wide">
+    <div class="dialog-card admin-card">
+      <button class="dialog-close" type="button" data-close="adminPanelDialog" aria-label="Закрыть">×</button>
+      <div class="dialog-icon">⚙</div><div class="dialog-eyebrow">ПАНЕЛЬ УПРАВЛЕНИЯ</div><h2>Админка центра</h2>
+      <p class="dialog-description">Управляйте журналом, отзывами и контактами сотрудников. Изменения сохраняются в этом браузере.</p>
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="admin-tab active" data-admin-view="journal">Журнал</button>
+        <button type="button" class="admin-tab" data-admin-view="staff">Сотрудники</button>
+        <button type="button" class="admin-tab" data-admin-view="reviews">Отзывы</button>
+        <button type="button" class="admin-tab" data-admin-view="help">Как пользоваться</button>
+      </div>
+      <section class="admin-view" id="adminJournalView">
+        <form id="journalForm" class="admin-form"><input type="hidden" name="id"><div class="form-row"><label>Ученик<input name="student" maxlength="60" placeholder="Фамилия Имя" required></label><label>Предмет<input name="subject" maxlength="50" placeholder="Русский язык" required></label></div><div class="form-row"><label>Оценка<select name="grade"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label><label>Дата<input name="date" type="date" required></label></div><label>Комментарий<input name="comment" maxlength="120" placeholder="Контрольная работа"></label><button class="primary-button" type="submit">Сохранить запись <span>→</span></button></form>
+        <div class="admin-list" id="journalAdminList"></div>
+      </section>
+      <section class="admin-view" id="adminStaffView" hidden>
+        <form id="staffForm" class="admin-form"><input type="hidden" name="id"><div class="form-row"><label>Имя сотрудника<input name="name" maxlength="70" placeholder="Имя Отчество Фамилия" required></label><label>Должность<input name="role" maxlength="70" placeholder="Учитель русского языка" required></label></div><label>Телефон<input name="phone" maxlength="30" placeholder="+7 (4812) 00-00-00" required></label><button class="primary-button" type="submit">Сохранить сотрудника <span>→</span></button></form>
+        <div class="admin-list" id="staffAdminList"></div>
+      </section>
+      <section class="admin-view" id="adminReviewsView" hidden><div class="admin-list" id="reviewsAdminList"></div></section>
+      <section class="admin-view" id="adminHelpView" hidden><div class="admin-help"><h3>Быстрый старт</h3><ol><li>В расписании нажмите «✎» у урока или «+» в пустой ячейке.</li><li>В журнале добавляйте оценки ученикам и редактируйте записи кнопкой «Изменить».</li><li>В сотрудниках укажите должность и телефон, чтобы контакты появились на главной странице.</li><li>Новые отзывы сначала попадают на проверку. Одобрите их в разделе «Отзывы».</li></ol><p>Логин: <strong>snowadmin</strong><br>Пароль: <strong>Zima2026!</strong></p></div></section>
+    </div>
+  </dialog>
   <div class="toast" id="toast" role="status"></div>
-  <script src="/app.js" defer></script>
+  <script src="./app.js" defer></script>
 </body>
 </html>
