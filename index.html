@@ -48,10 +48,11 @@
         <button class="tab-button active" type="button" data-view="lessons" role="tab" aria-selected="true"><span>▦</span> Расписание уроков</button>
         <button class="tab-button" type="button" data-view="bells" role="tab" aria-selected="false"><span>♧</span> Расписание звонков</button>
         <button class="tab-button" type="button" data-view="changes" role="tab" aria-selected="false"><span>⟳</span> Изменения</button>
+        <button class="tab-button" type="button" data-view="journal" role="tab" aria-selected="false"><span>▤</span> Журнал</button>
       </div>
 
       <div class="schedule-controls">
-        <label class="class-picker">Класс<select id="classSelect" aria-label="Класс"><option value="8А">8 «А»</option></select></label>
+        <label class="class-picker">Класс<select id="classSelect" aria-label="Класс"><option value="5А">5 «А»</option><option value="6А">6 «А»</option><option value="7А">7 «А»</option><option value="8А" selected>8 «А»</option><option value="9А">9 «А»</option></select></label>
         <div class="week-picker" aria-label="Выбор недели">
           <button id="previousWeek" type="button" aria-label="Предыдущая неделя">‹</button>
           <span class="week-label"><span>▦</span><strong id="weekLabel">Загрузка…</strong></span>
@@ -67,6 +68,12 @@
         <p class="example-note" id="exampleNote">Расписание и имена учителей приведены как пример — их можно заменить в админке.</p>
       </div>
       <div class="updates-view" id="updatesView" hidden></div>
+      <div class="journal-view" id="journalView" hidden>
+        <div class="journal-view-heading"><div><div class="events-eyebrow">ОЦЕНКИ ПО ПРЕДМЕТАМ</div><h2>Электронный журнал</h2></div><span class="journal-view-note">Столбцы — предметы, строки — ученики</span></div>
+        <label class="class-picker journal-class-picker">Класс<select id="journalClassSelect" aria-label="Класс в журнале"><option value="5А">5 «А»</option><option value="6А">6 «А»</option><option value="7А">7 «А»</option><option value="8А" selected>8 «А»</option><option value="9А">9 «А»</option></select></label>
+        <div class="journal-table-scroll"><table class="journal-table" id="journalTable"><thead></thead><tbody></tbody></table></div>
+        <p class="example-note">Оценки и список учеников редактируются администратором в панели управления.</p>
+      </div>
     </section>
 
     <section class="game-invite" aria-label="Зимняя игра">
@@ -154,7 +161,7 @@
         <button type="button" class="admin-tab" data-admin-view="help">Как пользоваться</button>
       </div>
       <section class="admin-view" id="adminJournalView">
-        <form id="journalForm" class="admin-form"><input type="hidden" name="id"><div class="form-row"><label>Ученик<input name="student" maxlength="60" placeholder="Фамилия Имя" required></label><label>Предмет<input name="subject" maxlength="50" placeholder="Русский язык" required></label></div><div class="form-row"><label>Оценка<select name="grade"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label><label>Дата<input name="date" type="date" required></label></div><label>Комментарий<input name="comment" maxlength="120" placeholder="Контрольная работа"></label><button class="primary-button" type="submit">Сохранить запись <span>→</span></button></form>
+        <form id="journalForm" class="admin-form"><input type="hidden" name="id"><div class="form-row"><label>Класс<select name="class"><option value="5А">5 «А»</option><option value="6А">6 «А»</option><option value="7А">7 «А»</option><option value="8А" selected>8 «А»</option><option value="9А">9 «А»</option></select></label><label>Ученик<input name="student" maxlength="60" placeholder="Фамилия Имя" required></label></div><div class="form-row"><label>Предмет<input name="subject" maxlength="50" placeholder="Русский язык" required></label><label>Оценка<select name="grade"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label></div><div class="form-row"><label>Дата<input name="date" type="date" required></label><label>Комментарий<input name="comment" maxlength="120" placeholder="Контрольная работа"></label></div><button class="primary-button" type="submit">Сохранить запись <span>→</span></button></form>
         <div class="admin-list" id="journalAdminList"></div>
       </section>
       <section class="admin-view" id="adminStaffView" hidden>
