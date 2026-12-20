@@ -21,6 +21,13 @@ const SCHEDULE_DATA_KEY = 'winter-shared-schedule-v2';
 const ADMIN_SESSION_KEY = 'winter-shared-admin-v2';
 const ADMIN_USERNAME = 'snowadmin';
 const ADMIN_PASSWORD = 'Zima2026!';
+const CLASS_OPTIONS = [
+  { value: '5А', label: '5 «А»' }, { value: '6А', label: '6 «А»' },
+  { value: '7А', label: '7 «А»' }, { value: '8А', label: '8 «А»' },
+  { value: '9А', label: '9 «А»' }
+];
+let selectedClass = '8А';
+let selectedJournalClass = '8А';
 const defaultSiteData = {
   reviews: [
     { id: 'review-1', name: 'Родитель 8 «А»', rating: 5, text: 'Спасибо за понятное расписание и зимнее оформление сайта!', approved: true, date: '2026-12-18' },
@@ -33,9 +40,26 @@ const defaultSiteData = {
     { id: 'staff-4', name: 'Наталья Олеговна Крылова', role: 'Педагог-организатор', phone: '+7 (4812) 00-12-04' }
   ],
   journal: [
-    { id: 'grade-1', student: 'Алексей Смирнов', subject: 'Русский язык', grade: 5, date: '2026-12-18', comment: 'Сочинение' },
-    { id: 'grade-2', student: 'Алексей Смирнов', subject: 'Алгебра', grade: 4, date: '2026-12-17', comment: 'Самостоятельная работа' },
-    { id: 'grade-3', student: 'Мария Иванова', subject: 'История', grade: 5, date: '2026-12-16', comment: 'Ответ на уроке' }
+    { id: 'grade-5-1', class: '5А', student: 'Артём Кузнецов', subject: 'Русский язык', grade: 5, date: '2026-12-18', comment: 'Сочинение' },
+    { id: 'grade-5-2', class: '5А', student: 'Артём Кузнецов', subject: 'Математика', grade: 4, date: '2026-12-17', comment: 'Самостоятельная работа' },
+    { id: 'grade-5-3', class: '5А', student: 'София Орлова', subject: 'Русский язык', grade: 5, date: '2026-12-18', comment: 'Чтение' },
+    { id: 'grade-5-4', class: '5А', student: 'София Орлова', subject: 'Окружающий мир', grade: 5, date: '2026-12-16', comment: 'Проект' },
+    { id: 'grade-6-1', class: '6А', student: 'Иван Петров', subject: 'Русский язык', grade: 4, date: '2026-12-18', comment: 'Диктант' },
+    { id: 'grade-6-2', class: '6А', student: 'Иван Петров', subject: 'Математика', grade: 5, date: '2026-12-17', comment: 'Задачи' },
+    { id: 'grade-6-3', class: '6А', student: 'Анна Морозова', subject: 'История', grade: 5, date: '2026-12-16', comment: 'Ответ на уроке' },
+    { id: 'grade-6-4', class: '6А', student: 'Анна Морозова', subject: 'Биология', grade: 4, date: '2026-12-15', comment: 'Практическая работа' },
+    { id: 'grade-7-1', class: '7А', student: 'Максим Соколов', subject: 'Алгебра', grade: 4, date: '2026-12-18', comment: 'Контрольная работа' },
+    { id: 'grade-7-2', class: '7А', student: 'Максим Соколов', subject: 'Русский язык', grade: 5, date: '2026-12-17', comment: 'Изложение' },
+    { id: 'grade-7-3', class: '7А', student: 'Елена Волкова', subject: 'География', grade: 5, date: '2026-12-18', comment: 'Карта' },
+    { id: 'grade-7-4', class: '7А', student: 'Елена Волкова', subject: 'Физика', grade: 4, date: '2026-12-16', comment: 'Лабораторная работа' },
+    { id: 'grade-8-1', class: '8А', student: 'Алексей Смирнов', subject: 'Русский язык', grade: 5, date: '2026-12-18', comment: 'Сочинение' },
+    { id: 'grade-8-2', class: '8А', student: 'Алексей Смирнов', subject: 'Алгебра', grade: 4, date: '2026-12-17', comment: 'Самостоятельная работа' },
+    { id: 'grade-8-3', class: '8А', student: 'Мария Иванова', subject: 'История', grade: 5, date: '2026-12-16', comment: 'Ответ на уроке' },
+    { id: 'grade-8-4', class: '8А', student: 'Мария Иванова', subject: 'Литература', grade: 5, date: '2026-12-15', comment: 'Читательский дневник' },
+    { id: 'grade-9-1', class: '9А', student: 'Даниил Егоров', subject: 'Геометрия', grade: 4, date: '2026-12-18', comment: 'Задачи' },
+    { id: 'grade-9-2', class: '9А', student: 'Даниил Егоров', subject: 'Информатика', grade: 5, date: '2026-12-17', comment: 'Практика' },
+    { id: 'grade-9-3', class: '9А', student: 'Полина Лебедева', subject: 'Химия', grade: 5, date: '2026-12-18', comment: 'Лабораторная работа' },
+    { id: 'grade-9-4', class: '9А', student: 'Полина Лебедева', subject: 'Английский язык', grade: 4, date: '2026-12-16', comment: 'Диалог' }
   ]
 };
 let siteData = loadSiteData();
@@ -52,7 +76,10 @@ function clone(value) { return JSON.parse(JSON.stringify(value)); }
 function loadSiteData() {
   try {
     const parsed = JSON.parse(localStorage.getItem(SITE_DATA_KEY) || 'null');
-    if (parsed && parsed.reviews && parsed.staff && parsed.journal) return parsed;
+    if (parsed && parsed.reviews && parsed.staff && parsed.journal) {
+      parsed.journal = parsed.journal.map(entry => ({ ...entry, class: entry.class || '8А' }));
+      return parsed;
+    };
   } catch {}
   return clone(defaultSiteData);
 }
@@ -74,15 +101,36 @@ function renderCommunity() {
   const staffList = document.querySelector('#staffList');
   staffList.innerHTML = siteData.staff.length ? siteData.staff.map(person => `<article class="staff-item"><strong>${escapeText(person.name)}</strong><span>${escapeText(person.role)}</span><a href="tel:${escapeText(person.phone.replace(/[^+\d]/g, ''))}">${escapeText(person.phone)}</a></article>`).join('') : '<p class="community-note">Список сотрудников пока пуст.</p>';
   document.querySelector('#staffCount').textContent = String(siteData.staff.length);
+  const classJournal = siteData.journal.filter(entry => (entry.class || '8А') === selectedJournalClass);
   const journalPublic = document.querySelector('#journalPublic');
-  journalPublic.innerHTML = siteData.journal.length ? siteData.journal.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(entry => `<div class="journal-row"><span><strong>${escapeText(entry.student)}</strong><br>${escapeText(entry.subject)} · ${escapeText(formatDate(entry.date))}${entry.comment ? ` · ${escapeText(entry.comment)}` : ''}</span><span class="journal-grade">${escapeText(entry.grade)}</span></div>`).join('') : '<p class="community-note">Оценок пока нет.</p>';
-  document.querySelector('#journalCount').textContent = String(siteData.journal.length);
+  journalPublic.innerHTML = classJournal.length ? classJournal.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(entry => `<div class="journal-row"><span><strong>${escapeText(entry.student)}</strong><br>${escapeText(entry.subject)} · ${escapeText(formatDate(entry.date))}${entry.comment ? ` · ${escapeText(entry.comment)}` : ''}</span><span class="journal-grade">${escapeText(entry.grade)}</span></div>`).join('') : '<p class="community-note">Оценок пока нет.</p>';
+  document.querySelector('#journalCount').textContent = String(classJournal.length);
+  renderJournalTable();
   renderAdminLists();
+}
+function renderJournalTable() {
+  const table = document.querySelector('#journalTable');
+  if (!table) return;
+  const entries = siteData.journal.filter(entry => (entry.class || '8А') === selectedJournalClass);
+  const subjects = [...new Set(entries.map(entry => entry.subject))];
+  const students = [...new Set(entries.map(entry => entry.student))];
+  const head = table.querySelector('thead');
+  const body = table.querySelector('tbody');
+  if (!entries.length) {
+    head.innerHTML = '<tr><th>Ученик</th></tr>';
+    body.innerHTML = '<tr><td class="journal-empty">Для этого класса пока нет оценок.</td></tr>';
+    return;
+  }
+  head.innerHTML = `<tr><th>Ученик</th>${subjects.map(subject => `<th>${escapeText(subject)}</th>`).join('')}</tr>`;
+  body.innerHTML = students.map(student => `<tr><th>${escapeText(student)}</th>${subjects.map(subject => {
+    const marks = entries.filter(entry => entry.student === student && entry.subject === subject).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    return `<td>${marks.length ? `<span class="journal-mark">${escapeText(marks[0].grade)}</span><small>${escapeText(formatDate(marks[0].date))}</small>` : '<span class="journal-dash">—</span>'}</td>`;
+  }).join('')}</tr>`).join('');
 }
 function renderAdminLists() {
   const journalList = document.querySelector('#journalAdminList');
   if (!journalList) return;
-  journalList.innerHTML = siteData.journal.length ? siteData.journal.map(entry => `<div class="admin-list-item"><span><strong>${escapeText(entry.student)}</strong> · ${escapeText(entry.subject)} — <b>${escapeText(entry.grade)}</b><br>${escapeText(formatDate(entry.date))}${entry.comment ? ` · ${escapeText(entry.comment)}` : ''}</span><span class="admin-list-actions"><button type="button" data-edit-journal="${escapeText(entry.id)}">Изменить</button><button type="button" class="danger" data-delete-journal="${escapeText(entry.id)}">Удалить</button></span></div>`).join('') : '<p class="community-note">Журнал пока пуст.</p>';
+  journalList.innerHTML = siteData.journal.length ? siteData.journal.map(entry => `<div class="admin-list-item"><span><strong>${escapeText(entry.class || '8А')} · ${escapeText(entry.student)}</strong> · ${escapeText(entry.subject)} — <b>${escapeText(entry.grade)}</b><br>${escapeText(formatDate(entry.date))}${entry.comment ? ` · ${escapeText(entry.comment)}` : ''}</span><span class="admin-list-actions"><button type="button" data-edit-journal="${escapeText(entry.id)}">Изменить</button><button type="button" class="danger" data-delete-journal="${escapeText(entry.id)}">Удалить</button></span></div>`).join('') : '<p class="community-note">Журнал пока пуст.</p>';
   const staffList = document.querySelector('#staffAdminList');
   staffList.innerHTML = siteData.staff.length ? siteData.staff.map(person => `<div class="admin-list-item"><span><strong>${escapeText(person.name)}</strong><br>${escapeText(person.role)} · ${escapeText(person.phone)}</span><span class="admin-list-actions"><button type="button" data-edit-staff="${escapeText(person.id)}">Изменить</button><button type="button" class="danger" data-delete-staff="${escapeText(person.id)}">Удалить</button></span></div>`).join('') : '<p class="community-note">Список сотрудников пока пуст.</p>';
   const reviewsList = document.querySelector('#reviewsAdminList');
@@ -111,6 +159,8 @@ function updateWeekLabel() {
   });
 }
 function renderSchedule() {
+  const title = document.querySelector('#scheduleTitle');
+  if (title) title.textContent = `Расписание уроков для ${CLASS_OPTIONS.find(option => option.value === selectedClass)?.label || selectedClass} класса`;
   scheduleNode.replaceChildren();
   scheduleNode.className = 'timetable';
   if (!schedule.length) {
@@ -282,15 +332,23 @@ document.querySelector('#todayButton').addEventListener('click', () => { weekSta
 
 document.querySelectorAll('.tab-button').forEach(button => button.addEventListener('click', () => {
   document.querySelectorAll('.tab-button').forEach(tab => { tab.classList.toggle('active', tab === button); tab.setAttribute('aria-selected', String(tab === button)); });
-  const lessons = button.dataset.view === 'lessons';
-  document.querySelector('#tabContent').hidden = !lessons;
-  document.querySelector('#updatesView').hidden = button.dataset.view !== 'changes';
-  if (button.dataset.view === 'bells') {
-    document.querySelector('#updatesView').innerHTML = `<div class="bells-card"><h2>Расписание звонков</h2>${bellTimes.map((time, index) => `<div class="bell-row"><span>${index + 1} урок</span><strong>${time}</strong></div>`).join('')}</div>`;
-    document.querySelector('#updatesView').hidden = false;
-  }
-  if (button.dataset.view === 'changes') document.querySelector('#updatesView').innerHTML = '<div class="changes-card"><span class="changes-icon">⟳</span><div><h2>Изменения в расписании</h2><p>На этой неделе замен пока нет. Здесь будут опубликованы объявления об изменениях.</p></div></div>';
+  const view = button.dataset.view;
+  document.querySelector('#tabContent').hidden = view !== 'lessons';
+  document.querySelector('#updatesView').hidden = view !== 'bells' && view !== 'changes';
+  document.querySelector('#journalView').hidden = view !== 'journal';
+  if (view === 'bells') document.querySelector('#updatesView').innerHTML = `<div class="bells-card"><h2>Расписание звонков</h2>${bellTimes.map((time, index) => `<div class="bell-row"><span>${index + 1} урок</span><strong>${time}</strong></div>`).join('')}</div>`;
+  if (view === 'changes') document.querySelector('#updatesView').innerHTML = '<div class="changes-card"><span class="changes-icon">⟳</span><div><h2>Изменения в расписании</h2><p>На этой неделе замен пока нет. Здесь будут опубликованы объявления об изменениях.</p></div></div>';
+  if (view === 'journal') renderJournalTable();
 }));
+
+document.querySelector('#classSelect').addEventListener('change', event => {
+  selectedClass = event.target.value;
+  renderSchedule();
+});
+document.querySelector('#journalClassSelect').addEventListener('change', event => {
+  selectedJournalClass = event.target.value;
+  renderCommunity();
+});
 
 adminButton.addEventListener('click', async () => {
   if (!isAdmin) return loginDialog.showModal();
@@ -304,7 +362,7 @@ document.querySelector('#loginForm').addEventListener('submit', async event => {
   try {
     const username = form.elements.username.value.trim();
     const password = form.elements.password.value;
-    if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+    if (username.toLowerCase() === ADMIN_USERNAME.toLowerCase() && password.trim() === ADMIN_PASSWORD) {
       form.reset();
       loginDialog.close();
       setAdmin(true);
@@ -354,7 +412,7 @@ document.querySelector('#reviewForm').addEventListener('submit', event => {
 document.querySelector('#journalForm').addEventListener('submit', event => {
   event.preventDefault();
   const form = event.currentTarget;
-  const item = { id: form.elements.id.value || makeId('grade'), student: form.elements.student.value.trim(), subject: form.elements.subject.value.trim(), grade: Number(form.elements.grade.value), date: form.elements.date.value, comment: form.elements.comment.value.trim() };
+  const item = { id: form.elements.id.value || makeId('grade'), class: form.elements.class.value, student: form.elements.student.value.trim(), subject: form.elements.subject.value.trim(), grade: Number(form.elements.grade.value), date: form.elements.date.value, comment: form.elements.comment.value.trim() };
   const index = siteData.journal.findIndex(entry => entry.id === item.id);
   if (index >= 0) siteData.journal[index] = item; else siteData.journal.unshift(item);
   persistSiteData(); renderCommunity(); resetForm(form); showToast('Запись в журнале сохранена.');
