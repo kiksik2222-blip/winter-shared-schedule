@@ -23,6 +23,7 @@
       <a href="#about"><span>ⓘ</span> О школе</a>
     </nav>
     <button class="admin-button" id="adminButton" type="button"><span aria-hidden="true">♙</span><span id="adminButtonText">Вход для администратора</span></button>
+    <button class="family-button" id="familyButton" type="button">Кабинет семьи</button>
   </header>
 
   <main id="top">
@@ -71,6 +72,7 @@
       <div class="journal-view" id="journalView" hidden>
         <div class="journal-view-heading"><div><div class="events-eyebrow">ОЦЕНКИ ПО ПРЕДМЕТАМ</div><h2>Электронный журнал</h2></div><span class="journal-view-note">Столбцы — предметы, строки — ученики</span></div>
         <label class="class-picker journal-class-picker">Класс<select id="journalClassSelect" aria-label="Класс в журнале"><option value="5А">5 «А»</option><option value="6А">6 «А»</option><option value="7А">7 «А»</option><option value="8А" selected>8 «А»</option><option value="9А">9 «А»</option></select></label>
+        <div class="journal-filter-row"><select id="journalSubjectFilter" aria-label="Фильтр по предмету"><option value="all">Все предметы</option></select><input id="journalDateFilter" type="date" aria-label="Фильтр по дате"></div>
         <div class="journal-table-scroll"><table class="journal-table" id="journalTable"><thead></thead><tbody></tbody></table></div>
         <p class="example-note">Оценки и список учеников редактируются администратором в панели управления.</p>
       </div>
@@ -121,6 +123,23 @@
         </section>
       </div>
     </section>
+
+    <section class="tools-panel" id="tools" aria-labelledby="toolsTitle">
+      <div class="community-heading"><div><div class="events-eyebrow">СЕРВИСЫ ДЛЯ СЕМЬИ</div><h2 id="toolsTitle">Учебный кабинет</h2></div><span class="community-badge">✦ ВСЁ В ОДНОМ МЕСТЕ</span></div>
+      <div class="tools-grid">
+        <section class="tool-card student-directory-card" aria-labelledby="studentsTitle">
+          <div class="community-card-heading"><div><span class="community-icon">🔎</span><h3 id="studentsTitle">Ученики и статистика</h3></div></div>
+          <div class="tool-filters"><input id="studentSearch" placeholder="Поиск ученика" aria-label="Поиск ученика"><select id="studentClassFilter" aria-label="Класс ученика"><option value="all">Все классы</option><option value="5А">5 «А»</option><option value="6А">6 «А»</option><option value="7А">7 «А»</option><option value="8А">8 «А»</option><option value="9А">9 «А»</option></select></div>
+          <div id="studentStats" class="student-stats"></div><div id="studentList" class="student-list"></div>
+          <div class="tool-actions"><button class="secondary-button" id="exportJournalButton" type="button">Скачать журнал CSV</button><button class="secondary-button" id="printJournalButton" type="button">Печать / PDF</button></div>
+        </section>
+        <section class="tool-card" aria-labelledby="attendanceTitle"><div class="community-card-heading"><div><span class="community-icon">✅</span><h3 id="attendanceTitle">Посещаемость</h3></div></div><div id="attendanceSummary" class="tool-summary"></div><div id="attendanceList" class="attendance-list"></div></section>
+        <section class="tool-card" aria-labelledby="teacherRoomsTitle"><div class="community-card-heading"><div><span class="community-icon">👩‍🏫</span><h3 id="teacherRoomsTitle">Учителя и кабинеты</h3></div></div><div id="teacherRoomsList" class="teacher-rooms-list"></div></section>
+        <section class="tool-card" aria-labelledby="homeworkTitle"><div class="community-card-heading"><div><span class="community-icon">📝</span><h3 id="homeworkTitle">Домашние задания</h3></div></div><div id="homeworkList" class="homework-list"></div></section>
+        <section class="tool-card" aria-labelledby="newsTitle"><div class="community-card-heading"><div><span class="community-icon">📣</span><h3 id="newsTitle">Новости и объявления</h3></div></div><div id="newsList" class="news-list"></div></section>
+        <section class="tool-card" aria-labelledby="calendarTitle"><div class="community-card-heading"><div><span class="community-icon">📅</span><h3 id="calendarTitle">Календарь школы</h3></div></div><div id="calendarList" class="calendar-list"></div></section>
+      </div>
+    </section>
   </main>
   <footer><span>❄</span> Зимнее расписание · Смоленск <span>❄</span></footer>
 
@@ -156,6 +175,9 @@
       <p class="dialog-description">Управляйте журналом, отзывами и контактами сотрудников. Изменения сохраняются в этом браузере.</p>
       <div class="admin-tabs" role="tablist">
         <button type="button" class="admin-tab active" data-admin-view="journal">Журнал</button>
+        <button type="button" class="admin-tab" data-admin-view="attendance">Посещаемость</button>
+        <button type="button" class="admin-tab" data-admin-view="homework">Домашние задания</button>
+        <button type="button" class="admin-tab" data-admin-view="news">Новости и календарь</button>
         <button type="button" class="admin-tab" data-admin-view="staff">Сотрудники</button>
         <button type="button" class="admin-tab" data-admin-view="reviews">Отзывы</button>
         <button type="button" class="admin-tab" data-admin-view="help">Как пользоваться</button>
@@ -164,6 +186,9 @@
         <form id="journalForm" class="admin-form"><input type="hidden" name="id"><div class="form-row"><label>Класс<select name="class"><option value="5А">5 «А»</option><option value="6А">6 «А»</option><option value="7А">7 «А»</option><option value="8А" selected>8 «А»</option><option value="9А">9 «А»</option></select></label><label>Ученик<input name="student" maxlength="60" placeholder="Фамилия Имя" required></label></div><div class="form-row"><label>Предмет<input name="subject" maxlength="50" placeholder="Русский язык" required></label><label>Оценка<select name="grade"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label></div><div class="form-row"><label>Дата<input name="date" type="date" required></label><label>Комментарий<input name="comment" maxlength="120" placeholder="Контрольная работа"></label></div><button class="primary-button" type="submit">Сохранить запись <span>→</span></button></form>
         <div class="admin-list" id="journalAdminList"></div>
       </section>
+      <section class="admin-view" id="adminAttendanceView" hidden><form id="attendanceForm" class="admin-form"><div class="form-row"><label>Класс<select name="class"><option value="5А">5 «А»</option><option value="6А">6 «А»</option><option value="7А">7 «А»</option><option value="8А" selected>8 «А»</option><option value="9А">9 «А»</option></select></label><label>Ученик<input name="student" placeholder="Фамилия Имя" required></label></div><div class="form-row"><label>Дата<input name="date" type="date" required></label><label>Статус<select name="status"><option value="present">Присутствовал</option><option value="absent">Отсутствовал</option><option value="excused">Уважительная причина</option></select></label></div><button class="primary-button" type="submit">Сохранить посещаемость <span>→</span></button></form><div class="admin-list" id="attendanceAdminList"></div></section>
+      <section class="admin-view" id="adminHomeworkView" hidden><form id="homeworkForm" class="admin-form"><div class="form-row"><label>Класс<select name="class"><option value="5А">5 «А»</option><option value="6А">6 «А»</option><option value="7А">7 «А»</option><option value="8А" selected>8 «А»</option><option value="9А">9 «А»</option></select></label><label>Предмет<input name="subject" placeholder="Русский язык" required></label></div><label>Задание<textarea name="text" maxlength="300" placeholder="Что нужно сделать" required></textarea></label><label>Сдать до<input name="due" type="date" required></label><button class="primary-button" type="submit">Добавить задание <span>→</span></button></form><div class="admin-list" id="homeworkAdminList"></div></section>
+      <section class="admin-view" id="adminNewsView" hidden><form id="newsForm" class="admin-form"><label>Заголовок<input name="title" maxlength="100" placeholder="Важное объявление" required></label><label>Текст<textarea name="text" maxlength="400" placeholder="Текст новости" required></textarea></label><div class="form-row"><label>Дата<input name="date" type="date" required></label><label>Тип<select name="type"><option value="news">Новость</option><option value="event">Событие календаря</option><option value="notification">Уведомление</option></select></label></div><label>Место или время<input name="place" maxlength="100" placeholder="Актовый зал, 15:00"></label><button class="primary-button" type="submit">Опубликовать <span>→</span></button></form><div class="admin-list" id="newsAdminList"></div></section>
       <section class="admin-view" id="adminStaffView" hidden>
         <form id="staffForm" class="admin-form"><input type="hidden" name="id"><div class="form-row"><label>Имя сотрудника<input name="name" maxlength="70" placeholder="Имя Отчество Фамилия" required></label><label>Должность<input name="role" maxlength="70" placeholder="Учитель русского языка" required></label></div><label>Телефон<input name="phone" maxlength="30" placeholder="+7 (4812) 00-00-00" required></label><button class="primary-button" type="submit">Сохранить сотрудника <span>→</span></button></form>
         <div class="admin-list" id="staffAdminList"></div>
@@ -173,6 +198,7 @@
     </div>
   </dialog>
   <div class="toast" id="toast" role="status"></div>
-  <script src="./app.js?v=admin2" defer></script>
+  <dialog id="familyDialog" class="dialog"><form id="familyForm" class="dialog-card"><button class="dialog-close" type="button" data-close="familyDialog" aria-label="Закрыть">×</button><div class="dialog-icon">⌂</div><div class="dialog-eyebrow">КАБИНЕТ СЕМЬИ</div><h2>Вход ученика</h2><p class="dialog-description">Выберите ученика, чтобы увидеть его оценки, посещаемость и домашние задания.</p><label>Ученик<select name="student" required><option value="Артём Кузнецов">Артём Кузнецов</option><option value="София Орлова">София Орлова</option><option value="Иван Петров">Иван Петров</option><option value="Анна Морозова">Анна Морозова</option><option value="Максим Соколов">Максим Соколов</option><option value="Елена Волкова">Елена Волкова</option><option value="Алексей Смирнов">Алексей Смирнов</option><option value="Мария Иванова">Мария Иванова</option><option value="Даниил Егоров">Даниил Егоров</option><option value="Полина Лебедева">Полина Лебедева</option></select></label><label>Код семьи<input name="code" type="password" placeholder="school2026" required></label><p class="form-error" id="familyError" role="alert"></p><button class="primary-button" type="submit">Открыть кабинет <span>→</span></button><div id="familyDashboard" class="family-dashboard" hidden></div></form></dialog>
+  <script src="./app.js?v=all3" defer></script>
 </body>
 </html>
