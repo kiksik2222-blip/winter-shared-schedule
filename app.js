@@ -16,6 +16,29 @@ let schedule = [];
 let isAdmin = false;
 let weekStart = mondayOf(new Date());
 let toastTimer;
+const SITE_DATA_KEY = 'winter-shared-site-data-v2';
+const SCHEDULE_DATA_KEY = 'winter-shared-schedule-v2';
+const ADMIN_SESSION_KEY = 'winter-shared-admin-v2';
+const ADMIN_USERNAME = 'snowadmin';
+const ADMIN_PASSWORD = 'Zima2026!';
+const defaultSiteData = {
+  reviews: [
+    { id: 'review-1', name: 'Родитель 8 «А»', rating: 5, text: 'Спасибо за понятное расписание и зимнее оформление сайта!', approved: true, date: '2026-12-18' },
+    { id: 'review-2', name: 'Мария', rating: 5, text: 'Удобно быстро посмотреть уроки, кабинет и учителя.', approved: true, date: '2026-12-17' }
+  ],
+  staff: [
+    { id: 'staff-1', name: 'Александра Сергеевна Белова', role: 'Учитель русского языка и литературы', phone: '+7 (4812) 00-12-01' },
+    { id: 'staff-2', name: 'Дмитрий Павлович Орлов', role: 'Учитель математики', phone: '+7 (4812) 00-12-02' },
+    { id: 'staff-3', name: 'Ольга Михайловна Лебедева', role: 'Учитель естественных наук', phone: '+7 (4812) 00-12-03' },
+    { id: 'staff-4', name: 'Наталья Олеговна Крылова', role: 'Педагог-организатор', phone: '+7 (4812) 00-12-04' }
+  ],
+  journal: [
+    { id: 'grade-1', student: 'Алексей Смирнов', subject: 'Русский язык', grade: 5, date: '2026-12-18', comment: 'Сочинение' },
+    { id: 'grade-2', student: 'Алексей Смирнов', subject: 'Алгебра', grade: 4, date: '2026-12-17', comment: 'Самостоятельная работа' },
+    { id: 'grade-3', student: 'Мария Иванова', subject: 'История', grade: 5, date: '2026-12-16', comment: 'Ответ на уроке' }
+  ]
+};
+let siteData = loadSiteData();
 
 function mondayOf(date) {
   const result = new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -25,6 +48,48 @@ function mondayOf(date) {
 function escapeText(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 }
+function clone(value) { return JSON.parse(JSON.stringify(value)); }
+function loadSiteData() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(SITE_DATA_KEY) || 'null');
+    if (parsed && parsed.reviews && parsed.staff && parsed.journal) return parsed;
+  } catch {}
+  return clone(defaultSiteData);
+}
+function persistSiteData() {
+  localStorage.setItem(SITE_DATA_KEY, JSON.stringify(siteData));
+}
+function makeId(prefix) {
+  return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+function formatDate(value) {
+  if (!value) return '';
+  return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' }).format(new Date(`${value}T12:00:00`));
+}
+function renderCommunity() {
+  const visibleReviews = siteData.reviews.filter(review => review.approved);
+  const reviewsList = document.querySelector('#reviewsList');
+  reviewsList.innerHTML = visibleReviews.length ? visibleReviews.map(review => `<article class="review-item"><div class="review-meta"><strong>${escapeText(review.name)}</strong><span class="review-stars">${'★'.repeat(Number(review.rating) || 5)}${'☆'.repeat(5 - (Number(review.rating) || 5))}</span></div><p>${escapeText(review.text)}</p></article>`).join('') : '<p class="community-note">Пока нет опубликованных отзывов.</p>';
+  document.querySelector('#reviewsCount').textContent = String(visibleReviews.length);
+  const staffList = document.querySelector('#staffList');
+  staffList.innerHTML = siteData.staff.length ? siteData.staff.map(person => `<article class="staff-item"><strong>${escapeText(person.name)}</strong><span>${escapeText(person.role)}</span><a href="tel:${escapeText(person.phone.replace(/[^+\d]/g, ''))}">${escapeText(person.phone)}</a></article>`).join('') : '<p class="community-note">Список сотрудников пока пуст.</p>';
+  document.querySelector('#staffCount').textContent = String(siteData.staff.length);
+  const journalPublic = document.querySelector('#journalPublic');
+  journalPublic.innerHTML = siteData.journal.length ? siteData.journal.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(entry => `<div class="journal-row"><span><strong>${escapeText(entry.student)}</strong><br>${escapeText(entry.subject)} · ${escapeText(formatDate(entry.date))}${entry.comment ? ` · ${escapeText(entry.comment)}` : ''}</span><span class="journal-grade">${escapeText(entry.grade)}</span></div>`).join('') : '<p class="community-note">Оценок пока нет.</p>';
+  document.querySelector('#journalCount').textContent = String(siteData.journal.length);
+  renderAdminLists();
+}
+function renderAdminLists() {
+  const journalList = document.querySelector('#journalAdminList');
+  if (!journalList) return;
+  journalList.innerHTML = siteData.journal.length ? siteData.journal.map(entry => `<div class="admin-list-item"><span><strong>${escapeText(entry.student)}</strong> · ${escapeText(entry.subject)} — <b>${escapeText(entry.grade)}</b><br>${escapeText(formatDate(entry.date))}${entry.comment ? ` · ${escapeText(entry.comment)}` : ''}</span><span class="admin-list-actions"><button type="button" data-edit-journal="${escapeText(entry.id)}">Изменить</button><button type="button" class="danger" data-delete-journal="${escapeText(entry.id)}">Удалить</button></span></div>`).join('') : '<p class="community-note">Журнал пока пуст.</p>';
+  const staffList = document.querySelector('#staffAdminList');
+  staffList.innerHTML = siteData.staff.length ? siteData.staff.map(person => `<div class="admin-list-item"><span><strong>${escapeText(person.name)}</strong><br>${escapeText(person.role)} · ${escapeText(person.phone)}</span><span class="admin-list-actions"><button type="button" data-edit-staff="${escapeText(person.id)}">Изменить</button><button type="button" class="danger" data-delete-staff="${escapeText(person.id)}">Удалить</button></span></div>`).join('') : '<p class="community-note">Список сотрудников пока пуст.</p>';
+  const reviewsList = document.querySelector('#reviewsAdminList');
+  reviewsList.innerHTML = siteData.reviews.length ? siteData.reviews.map(review => `<div class="admin-list-item"><span><strong>${escapeText(review.name)}</strong> · ${'★'.repeat(Number(review.rating) || 5)}<br>${escapeText(review.text)}<br><small>${review.approved ? 'Опубликован' : 'Ожидает проверки'}</small></span><span class="admin-list-actions">${review.approved ? '' : `<button type="button" data-approve-review="${escapeText(review.id)}">Одобрить</button>`}<button type="button" class="danger" data-delete-review="${escapeText(review.id)}">Удалить</button></span></div>`).join('') : '<p class="community-note">Отзывы пока не добавлены.</p>';
+}
+function openAdminPanel() { renderCommunity(); document.querySelector('#adminPanelDialog').showModal(); }
+function resetForm(form) { form.reset(); form.elements.id.value = ''; if (form.elements.date) form.elements.date.value = new Date().toISOString().slice(0, 10); }
 function showToast(message) {
   const toast = document.querySelector('#toast');
   toast.textContent = message;
@@ -150,25 +215,31 @@ function renderMobileSchedule() {
 }
 function setAdmin(value) {
   isAdmin = value;
+  if (value) localStorage.setItem(ADMIN_SESSION_KEY, '1'); else localStorage.removeItem(ADMIN_SESSION_KEY);
   adminButtonText.textContent = value ? 'Выйти из админки' : 'Вход для администратора';
   adminButton.classList.toggle('is-admin', value);
   renderSchedule();
+  renderCommunity();
 }
 async function loadSchedule() {
   try {
-    const scheduleResponse = await fetch('/api/schedule');
-    if (scheduleResponse.ok) {
-      schedule = await scheduleResponse.json();
-    } else {
-      const fallbackResponse = await fetch('./schedule.json');
-      if (!fallbackResponse.ok) throw new Error('Не удалось загрузить расписание');
-      schedule = await fallbackResponse.json();
+    const storedSchedule = localStorage.getItem(SCHEDULE_DATA_KEY);
+    if (storedSchedule) schedule = JSON.parse(storedSchedule);
+    else {
+      const scheduleResponse = await fetch('/api/schedule');
+      if (scheduleResponse.ok) schedule = await scheduleResponse.json();
+      else {
+        const fallbackResponse = await fetch('./schedule.json');
+        if (!fallbackResponse.ok) throw new Error('Не удалось загрузить расписание');
+        schedule = await fallbackResponse.json();
+      }
     }
     const sessionResponse = await fetch('/api/session').catch(() => null);
     const session = sessionResponse?.ok ? await sessionResponse.json() : { admin: false };
-    isAdmin = Boolean(session.admin);
+    isAdmin = Boolean(session.admin) || localStorage.getItem(ADMIN_SESSION_KEY) === '1';
     adminButtonText.textContent = isAdmin ? 'Выйти из админки' : 'Вход для администратора';
     renderSchedule();
+    renderCommunity();
   } catch {
     scheduleNode.innerHTML = '<div class="loading-card">Не удалось загрузить расписание. Обновите страницу чуть позже.</div>';
   }
@@ -187,9 +258,11 @@ function openLesson(dayIndex, item, period = 0) {
   lessonDialog.showModal();
 }
 async function saveSchedule() {
-  const response = await fetch('/api/schedule', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(schedule) });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error || 'Не удалось сохранить расписание');
+  localStorage.setItem(SCHEDULE_DATA_KEY, JSON.stringify(schedule));
+  try {
+    const response = await fetch('/api/schedule', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(schedule) });
+    if (response.ok) showToast('Изменения сохранены на сервере');
+  } catch {}
   renderSchedule();
 }
 async function deleteLesson(dayIndex, id) {
@@ -221,9 +294,7 @@ document.querySelectorAll('.tab-button').forEach(button => button.addEventListen
 
 adminButton.addEventListener('click', async () => {
   if (!isAdmin) return loginDialog.showModal();
-  await fetch('/api/logout', { method: 'POST' });
-  setAdmin(false);
-  showToast('Вы вышли из админки');
+  openAdminPanel();
 });
 document.querySelector('#loginForm').addEventListener('submit', async event => {
   event.preventDefault();
@@ -231,12 +302,23 @@ document.querySelector('#loginForm').addEventListener('submit', async event => {
   const errorNode = document.querySelector('#loginError');
   errorNode.textContent = '';
   try {
-    const response = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: form.elements.username.value, password: form.elements.password.value }) });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'Не удалось войти');
+    const username = form.elements.username.value.trim();
+    const password = form.elements.password.value;
+    if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+      form.reset();
+      loginDialog.close();
+      setAdmin(true);
+      openAdminPanel();
+      showToast('Админка открыта');
+      return;
+    }
+    const response = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) }).catch(() => null);
+    const result = response ? await response.json() : {};
+    if (!response?.ok) throw new Error('Неверный логин или пароль');
     form.reset();
     loginDialog.close();
     setAdmin(true);
+    openAdminPanel();
     showToast('Режим редактирования включён');
   } catch (error) { errorNode.textContent = error.message; }
 });
@@ -258,6 +340,48 @@ lessonForm.addEventListener('submit', async event => {
     document.querySelector('#lessonError').textContent = error.message;
     await loadSchedule();
   }
+});
+document.querySelectorAll('.admin-tab').forEach(button => button.addEventListener('click', () => {
+  document.querySelectorAll('.admin-tab').forEach(tab => tab.classList.toggle('active', tab === button));
+  document.querySelectorAll('.admin-view').forEach(view => { view.hidden = view.id !== `admin${button.dataset.adminView[0].toUpperCase()}${button.dataset.adminView.slice(1)}View`; });
+}));
+document.querySelector('#reviewForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  siteData.reviews.unshift({ id: makeId('review'), name: form.elements.name.value.trim(), rating: Number(form.elements.rating.value), text: form.elements.text.value.trim(), approved: false, date: new Date().toISOString().slice(0, 10) });
+  persistSiteData(); renderCommunity(); form.reset(); showToast('Спасибо! Отзыв отправлен на проверку.');
+});
+document.querySelector('#journalForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const item = { id: form.elements.id.value || makeId('grade'), student: form.elements.student.value.trim(), subject: form.elements.subject.value.trim(), grade: Number(form.elements.grade.value), date: form.elements.date.value, comment: form.elements.comment.value.trim() };
+  const index = siteData.journal.findIndex(entry => entry.id === item.id);
+  if (index >= 0) siteData.journal[index] = item; else siteData.journal.unshift(item);
+  persistSiteData(); renderCommunity(); resetForm(form); showToast('Запись в журнале сохранена.');
+});
+document.querySelector('#staffForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const item = { id: form.elements.id.value || makeId('staff'), name: form.elements.name.value.trim(), role: form.elements.role.value.trim(), phone: form.elements.phone.value.trim() };
+  const index = siteData.staff.findIndex(person => person.id === item.id);
+  if (index >= 0) siteData.staff[index] = item; else siteData.staff.push(item);
+  persistSiteData(); renderCommunity(); resetForm(form); showToast('Сотрудник сохранён.');
+});
+document.querySelector('#adminPanelDialog').addEventListener('click', event => {
+  const action = event.target.closest('button');
+  if (!action) return;
+  const journalId = action.dataset.editJournal || action.dataset.deleteJournal;
+  const staffId = action.dataset.editStaff || action.dataset.deleteStaff;
+  const reviewId = action.dataset.approveReview || action.dataset.deleteReview;
+  if (action.dataset.editJournal) {
+    const item = siteData.journal.find(entry => entry.id === journalId); const form = document.querySelector('#journalForm');
+    Object.entries(item || {}).forEach(([key, value]) => { if (form.elements[key]) form.elements[key].value = value; });
+    document.querySelector('#adminJournalView').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else if (action.dataset.deleteJournal) { siteData.journal = siteData.journal.filter(entry => entry.id !== journalId); persistSiteData(); renderCommunity(); }
+  else if (action.dataset.editStaff) { const item = siteData.staff.find(person => person.id === staffId); const form = document.querySelector('#staffForm'); Object.entries(item || {}).forEach(([key, value]) => { if (form.elements[key]) form.elements[key].value = value; }); }
+  else if (action.dataset.deleteStaff) { siteData.staff = siteData.staff.filter(person => person.id !== staffId); persistSiteData(); renderCommunity(); }
+  else if (action.dataset.approveReview) { const item = siteData.reviews.find(review => review.id === reviewId); if (item) item.approved = true; persistSiteData(); renderCommunity(); showToast('Отзыв опубликован.'); }
+  else if (action.dataset.deleteReview) { siteData.reviews = siteData.reviews.filter(review => review.id !== reviewId); persistSiteData(); renderCommunity(); }
 });
 document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.close).close()));
 document.querySelectorAll('.dialog').forEach(dialog => dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); }));
