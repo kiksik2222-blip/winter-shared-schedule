@@ -62,7 +62,35 @@ const defaultSiteData = {
     { id: 'grade-9-4', class: '9А', student: 'Полина Лебедева', subject: 'Английский язык', grade: 4, date: '2026-12-16', comment: 'Диалог' }
   ]
 };
-let siteData = loadSiteData();
+const extraSiteData = {
+  students: [
+    { id: 'student-5-1', class: '5А', name: 'Артём Кузнецов' }, { id: 'student-5-2', class: '5А', name: 'София Орлова' },
+    { id: 'student-6-1', class: '6А', name: 'Иван Петров' }, { id: 'student-6-2', class: '6А', name: 'Анна Морозова' },
+    { id: 'student-7-1', class: '7А', name: 'Максим Соколов' }, { id: 'student-7-2', class: '7А', name: 'Елена Волкова' },
+    { id: 'student-8-1', class: '8А', name: 'Алексей Смирнов' }, { id: 'student-8-2', class: '8А', name: 'Мария Иванова' },
+    { id: 'student-9-1', class: '9А', name: 'Даниил Егоров' }, { id: 'student-9-2', class: '9А', name: 'Полина Лебедева' }
+  ],
+  attendance: [
+    { id: 'att-1', class: '5А', student: 'Артём Кузнецов', date: '2026-12-18', status: 'present' }, { id: 'att-2', class: '5А', student: 'София Орлова', date: '2026-12-18', status: 'excused' },
+    { id: 'att-3', class: '8А', student: 'Алексей Смирнов', date: '2026-12-18', status: 'present' }, { id: 'att-4', class: '8А', student: 'Мария Иванова', date: '2026-12-18', status: 'absent' },
+    { id: 'att-5', class: '9А', student: 'Даниил Егоров', date: '2026-12-18', status: 'present' }
+  ],
+  homework: [
+    { id: 'hw-1', class: '5А', subject: 'Русский язык', text: 'Упражнение 126, подготовить пересказ.', due: '2026-12-22' },
+    { id: 'hw-2', class: '8А', subject: 'Алгебра', text: 'Решить номера 412–415.', due: '2026-12-23' },
+    { id: 'hw-3', class: '9А', subject: 'Химия', text: 'Повторить таблицу растворимости.', due: '2026-12-24' }
+  ],
+  news: [
+    { id: 'news-1', title: 'Зимняя неделя в центре', text: 'Следите за афишей и объявлениями о праздничных мероприятиях.', date: '2026-12-20', type: 'news', place: '' },
+    { id: 'news-2', title: 'Изменение расписания', text: 'В пятницу классный час пройдет последним уроком.', date: '2026-12-19', type: 'notification', place: 'Кабинет 15' }
+  ],
+  events: [
+    { id: 'event-1', title: 'Новогодняя встреча', text: 'Праздничная программа для школьного сообщества.', date: '2026-12-26', place: 'Актовый зал, 12:00' },
+    { id: 'event-2', title: 'Зимние каникулы', text: 'Каникулы и праздничные дни.', date: '2026-12-29', place: '29 декабря — 11 января' }
+  ]
+};
+function normalizeSiteData(data) { const result = { ...clone(extraSiteData), ...data }; for (const key of Object.keys(extraSiteData)) if (!Array.isArray(result[key])) result[key] = clone(extraSiteData[key]); result.journal = result.journal.map(entry => ({ ...entry, class: entry.class || '8А' })); return result; }
+let siteData = normalizeSiteData(loadSiteData());
 
 function mondayOf(date) {
   const result = new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -85,6 +113,7 @@ function loadSiteData() {
 }
 function persistSiteData() {
   localStorage.setItem(SITE_DATA_KEY, JSON.stringify(siteData));
+  fetch('/api/site-data', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(siteData) }).catch(() => {});
 }
 function makeId(prefix) {
   return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -107,11 +136,47 @@ function renderCommunity() {
   document.querySelector('#journalCount').textContent = String(classJournal.length);
   renderJournalTable();
   renderAdminLists();
+  renderTools();
+}
+function statusLabel(status) {
+  return status === 'present' ? 'Был' : status === 'absent' ? 'Отсутствовал' : 'Уважительная причина';
+}
+function renderTools() {
+  const search = (document.querySelector('#studentSearch')?.value || '').trim().toLowerCase();
+  const classFilter = document.querySelector('#studentClassFilter')?.value || 'all';
+  const students = siteData.students.filter(student => (classFilter === 'all' || student.class === classFilter) && student.name.toLowerCase().includes(search));
+  const journalFor = student => siteData.journal.filter(entry => entry.student === student.name);
+  const studentList = document.querySelector('#studentList');
+  if (studentList) studentList.innerHTML = students.length ? students.map(student => `<article class="student-item"><div><strong>${escapeText(student.name)}</strong><span>${escapeText(student.class)} класс</span></div><div class="student-metrics"><b>Средний балл: ${journalFor(student).length ? (journalFor(student).reduce((sum, item) => sum + Number(item.grade), 0) / journalFor(student).length).toFixed(1) : '—'}</b><small>Пропусков: ${siteData.attendance.filter(item => item.student === student.name && item.status === 'absent').length}</small></div></article>`).join('') : '<p class="community-note">Ученики не найдены.</p>';
+  const allMarks = siteData.journal.filter(item => classFilter === 'all' || (item.class || '8А') === classFilter); const average = allMarks.length ? (allMarks.reduce((sum, item) => sum + Number(item.grade), 0) / allMarks.length).toFixed(1) : '—'; const best = allMarks.length ? Math.max(...allMarks.map(item => Number(item.grade))) : '—'; const missed = siteData.attendance.filter(item => (classFilter === 'all' || item.class === classFilter) && item.status === 'absent').length;
+  const stats = document.querySelector('#studentStats'); if (stats) stats.innerHTML = `<span><b>${students.length}</b> учеников</span><span><b>${average}</b> средний балл</span><span><b>${best}</b> лучшая оценка</span><span><b>${missed}</b> пропусков</span>`;
+  const selectedAttendance = siteData.attendance.filter(item => (item.class || '8А') === selectedJournalClass).slice().sort((a,b) => String(b.date).localeCompare(String(a.date)));
+  const attendanceList = document.querySelector('#attendanceList'); if (attendanceList) attendanceList.innerHTML = selectedAttendance.length ? selectedAttendance.map(item => `<div class="attendance-row"><span><strong>${escapeText(item.student)}</strong><small>${escapeText(formatDate(item.date))}</small></span><b class="attendance-${escapeText(item.status)}">${statusLabel(item.status)}</b></div>`).join('') : '<p class="community-note">Посещаемость пока не добавлена.</p>';
+  const attendanceSummary = document.querySelector('#attendanceSummary'); if (attendanceSummary) { const total=selectedAttendance.length; const present=selectedAttendance.filter(x=>x.status==='present').length; const absent=selectedAttendance.filter(x=>x.status==='absent').length; attendanceSummary.textContent = total ? `${CLASS_OPTIONS.find(x=>x.value===selectedJournalClass)?.label || selectedJournalClass}: были ${present}, отсутствовали ${absent}` : 'Нет записей'; }
+  const homework = siteData.homework.filter(item => (item.class || '8А') === selectedJournalClass).sort((a,b)=>String(a.due).localeCompare(String(b.due))); const homeworkList=document.querySelector('#homeworkList'); if(homeworkList) homeworkList.innerHTML=homework.length?homework.map(item=>`<article class="homework-item"><strong>${escapeText(item.subject)}</strong><span>Сдать до ${escapeText(formatDate(item.due))}</span><p>${escapeText(item.text)}</p></article>`).join(''):'<p class="community-note">Домашних заданий пока нет.</p>';
+  const newsList=document.querySelector('#newsList'); if(newsList) newsList.innerHTML=siteData.news.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(item=>`<article class="news-item"><small>${escapeText(formatDate(item.date))} · ${item.type==='notification'?'Уведомление':'Новость'}</small><strong>${escapeText(item.title)}</strong><p>${escapeText(item.text)}</p>${item.place?`<span>${escapeText(item.place)}</span>`:''}</article>`).join('');
+  const calendarList=document.querySelector('#calendarList'); if(calendarList) calendarList.innerHTML=siteData.events.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(item=>`<article class="calendar-item"><b>${escapeText(formatDate(item.date))}</b><div><strong>${escapeText(item.title)}</strong><span>${escapeText(item.place || '')}</span><p>${escapeText(item.text)}</p></div></article>`).join('');
+  const teacherRooms = new Map(); schedule.flatMap(day => day.items || []).forEach(item => { if (item?.teacher) { const key=item.teacher; if (!teacherRooms.has(key)) teacherRooms.set(key, new Set()); if (item.place) teacherRooms.get(key).add(item.place); } });
+  const teacherRoomsList=document.querySelector('#teacherRoomsList'); if(teacherRoomsList) teacherRoomsList.innerHTML=[...teacherRooms.entries()].map(([teacher,rooms])=>`<div class="teacher-room-row"><strong>${escapeText(teacher)}</strong><span>${escapeText([...rooms].join(', ') || 'Кабинет уточняется')}</span></div>`).join('') || '<p class="community-note">Расписание учителей пока не загружено.</p>';
+  renderExtendedAdminLists();
+}
+function renderExtendedAdminLists() {
+  const attendance = document.querySelector('#attendanceAdminList'); if (attendance) attendance.innerHTML = siteData.attendance.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(item=>`<div class="admin-list-item"><span><strong>${escapeText(item.class)} · ${escapeText(item.student)}</strong><br>${escapeText(formatDate(item.date))} · ${escapeText(statusLabel(item.status))}</span><button class="danger" type="button" data-delete-attendance="${escapeText(item.id)}">Удалить</button></div>`).join('');
+  const homework = document.querySelector('#homeworkAdminList'); if (homework) homework.innerHTML = siteData.homework.map(item=>`<div class="admin-list-item"><span><strong>${escapeText(item.class)} · ${escapeText(item.subject)}</strong><br>до ${escapeText(formatDate(item.due))} · ${escapeText(item.text)}</span><button class="danger" type="button" data-delete-homework="${escapeText(item.id)}">Удалить</button></div>`).join('');
+  const news = document.querySelector('#newsAdminList'); if (news) news.innerHTML = [...siteData.news.map(item=>({...item, group:'news'})), ...siteData.events.map(item=>({...item, group:'event'}))].sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(item=>`<div class="admin-list-item"><span><strong>${escapeText(item.title)}</strong><br>${escapeText(formatDate(item.date))} · ${escapeText(item.text)}</span><button class="danger" type="button" data-delete-${item.group}="${escapeText(item.id)}">Удалить</button></div>`).join('');
+}
+function exportJournalCsv() {
+  const entries = siteData.journal.filter(item => (item.class || '8А') === selectedJournalClass); const rows=[['Класс','Ученик','Предмет','Оценка','Дата','Комментарий'],...entries.map(item=>[item.class||'8А',item.student,item.subject,item.grade,item.date,item.comment||''])]; const csv='\uFEFF'+rows.map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(';')).join('\n'); const link=document.createElement('a'); link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); link.download=`журнал-${selectedJournalClass}.csv`; link.click(); URL.revokeObjectURL(link.href);
 }
 function renderJournalTable() {
   const table = document.querySelector('#journalTable');
   if (!table) return;
-  const entries = siteData.journal.filter(entry => (entry.class || '8А') === selectedJournalClass);
+  const subjectFilter = document.querySelector('#journalSubjectFilter')?.value || 'all';
+  const dateFilter = document.querySelector('#journalDateFilter')?.value || '';
+  const allEntries = siteData.journal.filter(entry => (entry.class || '8А') === selectedJournalClass);
+  const subjectSelect = document.querySelector('#journalSubjectFilter');
+  if (subjectSelect) { const current = subjectSelect.value; subjectSelect.innerHTML = '<option value="all">Все предметы</option>' + [...new Set(allEntries.map(entry => entry.subject))].sort().map(subject => `<option value="${escapeText(subject)}">${escapeText(subject)}</option>`).join(''); subjectSelect.value = [...subjectSelect.options].some(option => option.value === current) ? current : 'all'; }
+  const entries = allEntries.filter(entry => (subjectFilter === 'all' || entry.subject === subjectFilter) && (!dateFilter || entry.date === dateFilter));
   const subjects = [...new Set(entries.map(entry => entry.subject))];
   const students = [...new Set(entries.map(entry => entry.student))];
   const head = table.querySelector('thead');
@@ -137,7 +202,7 @@ function renderAdminLists() {
   reviewsList.innerHTML = siteData.reviews.length ? siteData.reviews.map(review => `<div class="admin-list-item"><span><strong>${escapeText(review.name)}</strong> · ${'★'.repeat(Number(review.rating) || 5)}<br>${escapeText(review.text)}<br><small>${review.approved ? 'Опубликован' : 'Ожидает проверки'}</small></span><span class="admin-list-actions">${review.approved ? '' : `<button type="button" data-approve-review="${escapeText(review.id)}">Одобрить</button>`}<button type="button" class="danger" data-delete-review="${escapeText(review.id)}">Удалить</button></span></div>`).join('') : '<p class="community-note">Отзывы пока не добавлены.</p>';
 }
 function openAdminPanel() { renderCommunity(); document.querySelector('#adminPanelDialog').showModal(); }
-function resetForm(form) { form.reset(); form.elements.id.value = ''; if (form.elements.date) form.elements.date.value = new Date().toISOString().slice(0, 10); }
+function resetForm(form) { form.reset(); if (form.elements.id) form.elements.id.value = ''; if (form.elements.date) form.elements.date.value = new Date().toISOString().slice(0, 10); }
 function showToast(message) {
   const toast = document.querySelector('#toast');
   toast.textContent = message;
@@ -284,6 +349,8 @@ async function loadSchedule() {
         schedule = await fallbackResponse.json();
       }
     }
+    const siteResponse = await fetch('/api/site-data').catch(() => null);
+    if (siteResponse?.ok) { const remoteData = await siteResponse.json().catch(() => null); if (remoteData?.journal && remoteData?.staff) { siteData = normalizeSiteData(remoteData); localStorage.setItem(SITE_DATA_KEY, JSON.stringify(siteData)); } }
     const sessionResponse = await fetch('/api/session').catch(() => null);
     const session = sessionResponse?.ok ? await sessionResponse.json() : { admin: false };
     isAdmin = Boolean(session.admin) || localStorage.getItem(ADMIN_SESSION_KEY) === '1';
@@ -349,6 +416,8 @@ document.querySelector('#journalClassSelect').addEventListener('change', event =
   selectedJournalClass = event.target.value;
   renderCommunity();
 });
+document.querySelector('#journalSubjectFilter')?.addEventListener('change', renderJournalTable);
+document.querySelector('#journalDateFilter')?.addEventListener('change', renderJournalTable);
 
 adminButton.addEventListener('click', async () => {
   if (!isAdmin) return loginDialog.showModal();
@@ -363,6 +432,7 @@ document.querySelector('#loginForm').addEventListener('submit', async event => {
     const username = form.elements.username.value.trim();
     const password = form.elements.password.value;
     if (username.toLowerCase() === ADMIN_USERNAME.toLowerCase() && password.trim() === ADMIN_PASSWORD) {
+      await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: ADMIN_USERNAME, password: ADMIN_PASSWORD }) }).catch(() => null);
       form.reset();
       loginDialog.close();
       setAdmin(true);
@@ -457,3 +527,46 @@ for (let index = 0; index < 38; index++) {
 }
 
 loadSchedule();
+
+document.querySelector('#studentSearch')?.addEventListener('input', renderTools);
+document.querySelector('#studentClassFilter')?.addEventListener('change', renderTools);
+document.querySelector('#exportJournalButton')?.addEventListener('click', exportJournalCsv);
+document.querySelector('#printJournalButton')?.addEventListener('click', () => window.print());
+document.querySelector('#attendanceForm')?.addEventListener('submit', event => {
+  event.preventDefault(); const form=event.currentTarget;
+  siteData.attendance.unshift({ id: makeId('att'), class: form.elements.class.value, student: form.elements.student.value.trim(), date: form.elements.date.value, status: form.elements.status.value });
+  persistSiteData(); renderCommunity(); resetForm(form); showToast('Посещаемость сохранена.');
+});
+document.querySelector('#homeworkForm')?.addEventListener('submit', event => {
+  event.preventDefault(); const form=event.currentTarget;
+  siteData.homework.unshift({ id: makeId('hw'), class: form.elements.class.value, subject: form.elements.subject.value.trim(), text: form.elements.text.value.trim(), due: form.elements.due.value });
+  persistSiteData(); renderCommunity(); form.reset(); showToast('Домашнее задание добавлено.');
+});
+document.querySelector('#newsForm')?.addEventListener('submit', event => {
+  event.preventDefault(); const form=event.currentTarget; const type=form.elements.type.value;
+  const item={ id: makeId(type), title: form.elements.title.value.trim(), text: form.elements.text.value.trim(), date: form.elements.date.value, place: form.elements.place.value.trim() };
+  if (type === 'event') siteData.events.unshift(item); else siteData.news.unshift({ ...item, type });
+  persistSiteData(); renderCommunity(); form.reset(); showToast(type === 'event' ? 'Событие добавлено в календарь.' : 'Публикация добавлена.');
+});
+document.querySelector('#adminPanelDialog')?.addEventListener('click', event => {
+  const action=event.target.closest('button'); if (!action) return;
+  if (action.dataset.deleteAttendance) siteData.attendance=siteData.attendance.filter(item=>item.id!==action.dataset.deleteAttendance);
+  if (action.dataset.deleteHomework) siteData.homework=siteData.homework.filter(item=>item.id!==action.dataset.deleteHomework);
+  if (action.dataset.deleteNews) siteData.news=siteData.news.filter(item=>item.id!==action.dataset.deleteNews);
+  if (action.dataset.deleteEvent) siteData.events=siteData.events.filter(item=>item.id!==action.dataset.deleteEvent);
+  if (action.dataset.deleteAttendance || action.dataset.deleteHomework || action.dataset.deleteNews || action.dataset.deleteEvent) { persistSiteData(); renderCommunity(); showToast('Запись удалена.'); }
+});
+function renderFamilyDashboard(studentName) {
+  const dashboard=document.querySelector('#familyDashboard'); if(!dashboard) return;
+  const marks=siteData.journal.filter(item=>item.student===studentName).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const attendance=siteData.attendance.filter(item=>item.student===studentName).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const student=siteData.students.find(item=>item.name===studentName); const className=student?.class || marks[0]?.class || '8А';
+  const homework=siteData.homework.filter(item=>item.class===className);
+  dashboard.hidden=false; dashboard.innerHTML=`<div class="family-dashboard-heading"><strong>${escapeText(studentName)}</strong><span>${escapeText(className)} класс</span></div><h3>Оценки</h3><div class="family-grade-list">${marks.length?marks.map(item=>`<span>${escapeText(item.subject)} <b>${escapeText(item.grade)}</b></span>`).join(''):'<small>Оценок пока нет.</small>'}</div><h3>Посещаемость</h3><div class="family-attendance-list">${attendance.length?attendance.map(item=>`<span>${escapeText(formatDate(item.date))}: ${escapeText(statusLabel(item.status))}</span>`).join(''):'<small>Записей пока нет.</small>'}</div><h3>Домашние задания</h3><div class="family-homework-list">${homework.length?homework.map(item=>`<span><b>${escapeText(item.subject)}</b> · ${escapeText(item.text)}</span>`).join(''):'<small>Заданий пока нет.</small>'}</div>`;
+}
+document.querySelector('#familyButton')?.addEventListener('click', () => document.querySelector('#familyDialog').showModal());
+document.querySelector('#familyForm')?.addEventListener('submit', event => {
+  event.preventDefault(); const form=event.currentTarget; const error=document.querySelector('#familyError');
+  if (form.elements.code.value.trim() !== 'school2026') { error.textContent='Неверный код семьи'; return; }
+  error.textContent=''; renderFamilyDashboard(form.elements.student.value); showToast('Кабинет открыт.');
+});
