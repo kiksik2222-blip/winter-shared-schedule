@@ -304,7 +304,7 @@ document.querySelector('#loginForm').addEventListener('submit', async event => {
   try {
     const username = form.elements.username.value.trim();
     const password = form.elements.password.value;
-    if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+    if (username.toLowerCase() === ADMIN_USERNAME.toLowerCase() && password.trim() === ADMIN_PASSWORD) {
       form.reset();
       loginDialog.close();
       setAdmin(true);
